@@ -99,7 +99,7 @@ export default function LoginForm() {
 					type="text"
 					required
 					autoComplete="username"
-					placeholder="admin@fja-conseils.fr ou code opération"
+					placeholder="Votre identifiant..."
 					value={identifiant}
 					onChange={(e) => setIdentifiant(e.target.value)}
 					className="w-full pl-10 pr-3.5 py-2.5 text-base sm:text-sm bg-slate-950/60 border border-slate-700/70 text-white rounded-xl placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition"
@@ -121,7 +121,7 @@ export default function LoginForm() {
 					type={showPassword ? "text" : "password"}
 					required
 					autoComplete="current-password"
-					placeholder="••••••••"
+					placeholder="Votre mot de passe..."
 					value={password}
 					onChange={(e) => setPassword(e.target.value)}
 					className="w-full pl-10 pr-11 py-2.5 text-base sm:text-sm bg-slate-950/60 border border-slate-700/70 text-white rounded-xl placeholder:text-slate-600 focus:outline-none focus:ring-1 focus:ring-amber-500 focus:border-amber-500 transition"

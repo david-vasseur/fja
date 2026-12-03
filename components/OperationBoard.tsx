@@ -936,7 +936,7 @@ export default function OperationBoard({ slug }: { slug: string }) {
             {showVendeurs && (
               <div className="p-4 space-y-4">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-xs text-left min-w-[850px]">
+                  <table className="w-full text-xs text-left min-w-212.5">
                     <thead className="text-slate-400 border-b border-slate-800">
                       <tr>
                         <th className="pb-2">Intervenant FJA</th>
@@ -1250,7 +1250,7 @@ export default function OperationBoard({ slug }: { slug: string }) {
             </div>
             <button
               onClick={openNewVenteModal}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-bold shadow cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-linear-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-bold shadow cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Ajouter une vente

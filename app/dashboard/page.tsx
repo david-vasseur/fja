@@ -42,6 +42,7 @@ import {
 } from "@/lib/actions/operations.action";
 import { PushNotificationButton } from "@/components/PushNotificationButton";
 import { OperationCredentialsCard } from "@/components/OperationCredentialsCard";
+import { generateSecurePassword } from "@/lib/generatePassword";
 
 const fmtEur = (n: number) =>
   new Intl.NumberFormat("fr-FR", {
@@ -145,6 +146,8 @@ export default function AdminDashboardPage() {
             value.dateDebut
           );
 
+          const finalPassword = value.loginPassword?.trim() || generateSecurePassword(12);
+
           const res = await createOperationAction(
             {
               slug,
@@ -152,7 +155,7 @@ export default function AdminDashboardPage() {
               magasin: value.magasin.trim(),
               ville: value.ville.trim(),
               loginId: generatedLogin,
-              loginPassword: value.loginPassword || "admin123",
+              loginPassword: finalPassword,
               dateDebut: value.dateDebut,
               dateFin: value.dateFin,
               coefOperation: Number(value.coefOperation) || 2.5,

@@ -6,11 +6,9 @@ async function computeBrowserFingerprint(): Promise<string> {
   const raw = [
     navigator.userAgent,
     navigator.language,
-    screen.width,
-    screen.height,
-    screen.colorDepth,
     Intl.DateTimeFormat().resolvedOptions().timeZone,
     navigator.hardwareConcurrency || '',
+    navigator.maxTouchPoints ?? '',
   ].join('|');
 
   const encoder = new TextEncoder();
@@ -23,7 +21,7 @@ async function computeBrowserFingerprint(): Promise<string> {
 export function FingerprintInit() {
   useEffect(() => {
     computeBrowserFingerprint().then((fp) => {
-      document.cookie = `fja_fp=${fp}; path=/; SameSite=Lax; max-age=31536000`;
+      document.cookie = `fja_fp=${fp}; path=/; SameSite=Lax; Secure; max-age=31536000`;
     });
   }, []);
 

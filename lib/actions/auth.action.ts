@@ -8,6 +8,14 @@ export type LoginResult =
   | { success: true; role: "operation"; identifiant: string; operationSlug: string }
   | { success: false; error: string };
 
+const SESSION_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+  maxAge: 60 * 60 * 12, // 12h côté navigateur — l'inactivité 10 min est gérée par NestJS
+};
+
 export async function loginAction(
   identifiant: string,
   password: string,
@@ -28,13 +36,7 @@ export async function loginAction(
         skipSession: true,
       });
 
-      (await cookies()).set(SESSION_COOKIE, data.token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 10,
-      });
+      (await cookies()).set(SESSION_COOKIE, data.token, SESSION_COOKIE_OPTIONS);
 
       return { success: true, role: "admin", identifiant: data.user.email };
     }
@@ -49,13 +51,7 @@ export async function loginAction(
       skipSession: true,
     });
 
-    (await cookies()).set(SESSION_COOKIE, data.token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 60 * 10,
-    });
+    (await cookies()).set(SESSION_COOKIE, data.token, SESSION_COOKIE_OPTIONS);
 
     return {
       success: true,
@@ -63,10 +59,19 @@ export async function loginAction(
       identifiant: cleanId,
       operationSlug: data.user.operationSlug,
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
+    const backendErr = err as Error & { status?: number };
+    if (backendErr.status === 401 || backendErr.status === 429) {
+      return {
+        success: false,
+        error: backendErr.message || "Identifiant ou mot de passe incorrect.",
+      };
+    }
+
+    console.error("[loginAction] Erreur inattendue:", err);
     return {
       success: false,
-      error: err.message || "Identifiant ou mot de passe incorrect.",
+      error: "Service temporairement indisponible. Réessayez dans un instant.",
     };
   }
 }

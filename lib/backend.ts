@@ -10,35 +10,43 @@ export async function backendFetch<T>(
   path: string,
   options: RequestInit & { clientFp: string; skipSession?: boolean }
 ): Promise<T> {
+  const { clientFp, skipSession, headers: customHeaders, ...fetchOptions } =
+    options;
+
   const cookieStore = await cookies();
   const headerList = await headers();
 
   const sessionToken = cookieStore.get(SESSION_COOKIE)?.value || "";
   const userAgent = headerList.get("user-agent") || "";
+  const realIp = headerList.get("x-real-ip") || "";
   const forwardedFor = headerList.get("x-forwarded-for") || "";
 
   const reqHeaders: Record<string, string> = {
     "Content-Type": "application/json",
+    ...(customHeaders as Record<string, string>),
     "x-internal-api-key": INTERNAL_API_KEY,
-    "x-client-fingerprint": options.clientFp,
+    "x-client-fingerprint": clientFp,
     "x-forwarded-user-agent": userAgent,
+    ...(realIp ? { "x-real-ip": realIp } : {}),
     ...(forwardedFor ? { "x-forwarded-for": forwardedFor } : {}),
-    ...(options.headers as Record<string, string>),
   };
 
-  if (!options.skipSession && sessionToken) {
+  if (!skipSession && sessionToken) {
     reqHeaders["x-session-token"] = sessionToken;
   }
 
   const res = await fetch(`${BACKEND_URL}${path}`, {
-    ...options,
+    ...fetchOptions,
     headers: reqHeaders,
     cache: "no-store",
   });
 
   if (!res.ok) {
     const errBody = await res.json().catch(() => ({}));
-    const err = new Error(errBody.message || `Erreur backend (${res.status})`);
+    const message = Array.isArray(errBody.message)
+      ? errBody.message.join(", ")
+      : errBody.message || `Erreur backend (${res.status})`;
+    const err = new Error(message);
     (err as Error & { status?: number }).status = res.status;
     throw err;
   }

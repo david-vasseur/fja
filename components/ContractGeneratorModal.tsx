@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   FileSignature,
@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   Briefcase,
   UserCheck,
+  ImagePlus,
+  Trash2,
 } from "lucide-react";
 import { OperationData, Vendeur, calculerNbJours } from "@/types/operation";
 
@@ -111,6 +113,10 @@ export default function ContractGeneratorModal({
       new Date().toISOString().slice(0, 10)
   );
 
+  // Signature employeur en mémoire vive uniquement (non stockée)
+  const [signatureUrl, setSignatureUrl] = useState<string | null>(null);
+  const signatureInputRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
     setMounted(true);
     const savedCompany = localStorage.getItem(COMPANY_STORAGE_KEY);
@@ -130,6 +136,23 @@ export default function ContractGeneratorModal({
       }
     }
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (signatureUrl) URL.revokeObjectURL(signatureUrl);
+    };
+  }, [signatureUrl]);
+
+  const handleSignatureUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setSignatureUrl(URL.createObjectURL(file));
+    e.target.value = "";
+  };
+
+  const removeSignature = () => {
+    setSignatureUrl(null);
+  };
 
   const saveCompany = (updated: CompanyInfo) => {
     setCompany(updated);
@@ -541,13 +564,21 @@ export default function ContractGeneratorModal({
                   : nomAffichePrestataire}
               </p>
             </div>
-            <div className="h-24 border border-slate-400 rounded p-2.5">
-              <p className="font-bold">
+            <div className="relative h-24 border border-slate-400 rounded p-2.5 overflow-hidden">
+              <p className="font-bold relative z-10">
                 {contractType === "cdd" ? "L'employeur" : "Le Client"}
               </p>
-              <p className="text-[10px] text-slate-600">
+              <p className="text-[10px] text-slate-600 relative z-10">
                 {company.raisonSociale}
               </p>
+              {signatureUrl && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={signatureUrl}
+                  alt="Signature et tampon"
+                  className="absolute right-3 bottom-1 h-16 w-auto max-w-[75%] object-contain mix-blend-multiply pointer-events-none select-none"
+                />
+              )}
             </div>
           </div>
         </footer>
@@ -681,6 +712,36 @@ export default function ContractGeneratorModal({
                 <Building2 className="w-3.5 h-3.5 text-amber-400" />
                 <span>Paramètres contrat</span>
               </button>
+
+              <input
+                ref={signatureInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleSignatureUpload}
+                className="hidden"
+              />
+
+              <button
+                type="button"
+                onClick={() => signatureInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 cursor-pointer"
+              >
+                <ImagePlus className="w-3.5 h-3.5 text-amber-400" />
+                <span>
+                  {signatureUrl ? "Changer signature" : "Ajouter signature"}
+                </span>
+              </button>
+
+              {signatureUrl && (
+                <button
+                  type="button"
+                  onClick={removeSignature}
+                  title="Retirer la signature"
+                  className="p-1.5 rounded-xl bg-slate-800 hover:bg-red-950/80 border border-slate-700 hover:border-red-500/40 text-slate-400 hover:text-red-300 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
 
               <button
                 type="button"

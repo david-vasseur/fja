@@ -321,7 +321,7 @@ export default function AdminDashboardPage() {
           <div className="flex items-center gap-3">
             <div className="relative w-12 h-8 rounded overflow-hidden border border-amber-500/30">
               <Image
-                src="/logo.jpeg"
+                src="/logo.webp"
                 alt="FJA Conseils"
                 fill
                 className="object-cover"

@@ -14,7 +14,7 @@ export function OperationCredentialsCard({
   loginId,
   loginPassword,
   operationName,
-  url = "https://dvweb-agency.fr",
+  url = "https://fja-conseils.fr/",
 }: OperationCredentialsCardProps) {
   const [copied, setCopied] = useState(false);
 
